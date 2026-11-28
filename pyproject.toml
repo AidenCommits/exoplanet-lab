@@ -35,6 +35,7 @@ dev = [
     "pytest",
     "ruff",
     "mypy",
+    "ipykernel>=7.4.0",
 ]
 
 [tool.ruff]
