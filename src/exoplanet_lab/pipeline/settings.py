@@ -30,6 +30,27 @@ class DetrendSettings(_FrozenSettings):
         description="Timescale in days that separates slow variability (removed) from short "
         "signals such as transits (kept).",
     )
+    clip_low_sigma: float = Field(
+        default=3.0,
+        ge=1.0,
+        le=10.0,
+        description="Points this many robust standard deviations below the local fit are left "
+        "out of the trend. Lower values protect transits more but clip more noise.",
+    )
+    clip_high_sigma: float = Field(
+        default=5.0,
+        ge=1.0,
+        le=20.0,
+        description="Points this many robust standard deviations above the local fit are left "
+        "out of the trend. Kept looser than the low side, because transits only go down.",
+    )
+    clip_iterations: int = Field(
+        default=3,
+        ge=0,
+        le=10,
+        description="How many times each window's fit is repeated after clipping. "
+        "0 means a single fit with no clipping.",
+    )
 
 
 class SearchSettings(_FrozenSettings):
