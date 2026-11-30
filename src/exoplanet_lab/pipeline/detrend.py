@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from exoplanet_lab.lightcurve import BoolArray, FloatArray, LightCurve
 from exoplanet_lab.pipeline.settings import DetrendSettings
+import numpy as np
 
 
 @dataclass(frozen=True)
@@ -31,21 +32,16 @@ class DetrendResult:
     """True for points left out when estimating the trend (for example, masked or clipped)."""
 
 
-def detrend(
-    light_curve: LightCurve,
-    settings: DetrendSettings,
-    *,
-    mask: BoolArray | None = None,
-) -> DetrendResult:
-    """Remove slow stellar variability from a light curve.
+def detrend(time, flux, flux_err, use, settings):
+    
+    trend = np.zeros(flux.size)
+    half = settings.window_days / 2
 
-    Args:
-        light_curve: the observed data (no truth).
-        settings: detrending settings.
-        mask: optional, one entry per point; True marks points that must not influence the
-            trend (for example, known transits on a second pass). None means no mask.
+    for i in range(time.size):
+        near = (np.abs(time - time[i]) <= half) & use
+        trend[i] = np.median(flux[near])
 
-    Returns:
-        The detrended light curve and its trend.
-    """
-    raise NotImplementedError
+    detrended_flux = flux / trend
+    errors = flux_err / trend
+
+    return trend, detrended_flux, errors
