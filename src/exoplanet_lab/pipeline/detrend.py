@@ -40,8 +40,9 @@ def detrend(time, flux, flux_err, use, settings):
     for i in range(time.size):
         near = (np.abs(time - time[i]) <= half) & use
 
-        if near.any():
-            trend[i] = np.median(flux[near])
+        if near.sum() >= 3:
+            x = time[near] - time[i]
+            trend[i] = np.polyfit(x, flux[near], 2)[-1]
         else:
             trend[i] = np.nan
 
