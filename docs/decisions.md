@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why. Details live in `docs/spec.md`.
 
+## 2026-11-30: Phase 4 analysis pipeline, step 1 (detrend)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| 30 | The detrend step's contract is the owner's function: `detrend(time, flux, flux_err, use, settings) -> (trend, flux, flux_err)`, three arrays of the input's length. `use` is required; True marks points that may shape the trend (the opposite of decision 25's `mask`). This replaces decision 25's `step(previous output, settings) -> StepResult` shape for this step only. `DetrendResult` stays as the record `run_pipeline` builds for the app: time and raw flux from the input, and `excluded = ~use`. The acceptance tests (`tests/pipeline/test_detrend.py`) call this signature. | It is the interface the owner wrote and finds natural. Keeping `DetrendResult` means the app and `PipelineRun` need no change. Cost: points the method itself rejects (for example by clipping) cannot be shown as excluded; revisit if the method gains clipping. |
+
 ## 2026-11-18: Phase 4 analysis pipeline, step 0 (interfaces)
 
 | # | Decision | Why |
