@@ -33,13 +33,23 @@ class DetrendResult:
 
 
 def detrend(time, flux, flux_err, use, settings):
-    
+
     trend = np.zeros(flux.size)
     half = settings.window_days / 2
 
     for i in range(time.size):
         near = (np.abs(time - time[i]) <= half) & use
-        trend[i] = np.median(flux[near])
+
+        if near.any():
+            trend[i] = np.median(flux[near])
+        else:
+            trend[i] = np.nan
+
+    good = np.isfinite(trend)
+    bad = ~good
+
+    if good.any():
+        trend[bad] = np.interp(time[bad], time[good], trend[good])
 
     detrended_flux = flux / trend
     errors = flux_err / trend
